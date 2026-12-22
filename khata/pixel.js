@@ -28,7 +28,7 @@ function createPixel(A,K){
  // 0 трава, 1 ґрунт, 2 асфальт, 3 тротуар, 4 бруківка, 5 вода, 6 берег, 7 поле, 9 пірс, 10 багно
  fill(3,18,102,3,1);for(const x of[28,58,82])fill(x,20,2,13,1);fill(0,33,MW,2,3);fill(0,35,MW,5,2);fill(0,40,MW,1,3);
  for(const x of[20,53,86])fill(x,41,2,22,1);fill(0,63,MW,2,3);fill(0,65,MW,5,2);fill(0,70,MW,1,3);
- fill(5,42,15,10,4);fill(27,42,24,11,4);fill(57,43,22,10,7);
+ fill(5,42,15,10,4);fill(27,42,24,11,4);fill(31,22,7,3,10);fill(57,43,22,10,7);
  for(let y=41;y<56;y++)for(let x=88;x<111;x++){const d=((x-99.5)/9.4)**2+((y-48.5)/5.6)**2;if(d<1)T[y*MW+x]=5;else if(d<1.45&&T[y*MW+x]!=3)T[y*MW+x]=6}fill(97,42,2,6,9);fill(4,27,7,5,10);
  for(let i=0;i<MW*MH;i++)if(T[i]==5)SOL[i]=1;
  for(const b of BL){if(!b.own)sol(b.x,b.y-4,b.w,4);else sol(b.x,b.y-5,b.w,5);b.dx=(b.x+b.w*(b.door==null?.5:b.door))*TL;b.dy=b.y*TL+7;b.a=b.a||'Постукати'}
@@ -104,10 +104,11 @@ function createPixel(A,K){
  const yard=(x,i=0)=>x>974?[clamp(404+(x-990)*.42,404,520),33.7*TL+(i%4)*7]:[176-(290-x)*.5,33.6*TL+(i%4)*7];
  const outside=g=>g.y==610&&(g.x>974||g.x<306);
  const YO=[['snowman',1060,'Замет'],['lights',262,'Фасад'],['chan',175,'Чан'],['gate',1200,'Хвіртка']];
+ const LAN=[9.6*TL,34.6*TL];
  function targets(){const s=S(),o=[];for(const b of BL)o.push({kind:'door',k:b.k,n:b.n,a:b.a,x:b.dx,y:b.dy,r:24});for(const n of NP)if(!n.hid)o.push({kind:'npc',k:n.id,n:n.gen?'Перехожий':K.pname(n.id),a:n.gen?'Гукнути':'Поговорити',x:n.x,y:n.y,r:25,o:n,w:.8});
   for(const q of OB)if(q.t)o.push({kind:q.t,k:q.t+(q.i==null?'':q.i),n:{bench:'Лавка',bin:'Смітник',fount:'Фонтан',board:'Дошка оголошень',well:'Криниця',stop:'Зупинка',stat:'Пам’ятник',mark:'Базар'}[q.t],a:{bench:'Сісти',bin:'Поритися',fount:'Кинути монетку',board:'Читати',well:'Напитися',stop:'Чекати',stat:'Оглянути',mark:'Купити'}[q.t],x:q.x,y:q.y+6,r:(q.sw||8)+18,o:q,w:1.05});
   for(const q of TREES)if(Math.abs(q.x-p.x)<30&&Math.abs(q.y-p.y)<30)o.push({kind:'tree',k:'tree'+q.i,n:'Дерево',a:'Трусити',x:q.x,y:q.y+4,r:24,o:q,w:1.3});
-  o.push({kind:'pig',k:'pig',n:'Пацієнт',a:'До паці',x:7.9*TL,y:32.4*TL,r:26},{kind:'pier',k:'pier',n:'Пірс',a:'Рибалити',x:98*TL,y:47.4*TL,r:20});
+  o.push({kind:'pig',k:'pig',n:'Пацієнт',a:'До паці',x:7.9*TL,y:32.4*TL,r:26},{kind:'gar',k:'gar',n:s.gar?'Теплиця':'Порожня ділянка',a:'Глянути',x:34.5*TL,y:25.3*TL,r:34},...(K.car()?[{kind:'lan',k:'lan',n:'Ваш «Ланос»',a:'До машини',x:LAN[0],y:LAN[1]+4,r:28}]:[]),{kind:'pier',k:'pier',n:'Пірс',a:'Рибалити',x:98*TL,y:47.4*TL,r:20});
   for(const[k,x,n]of YO){if(k=='chan'&&!s.deco.chan||k=='lights'&&K.done('lights')||k=='snowman'&&0)continue;const[a,b]=yard(x);o.push({kind:'yard',k,n,a:'Тут',x:k=='lights'?HOME.x*TL+30:a,y:b+4,r:20,w:1.1})}
   for(const q of stray)o.push({kind:'pet',k:q.n,n:q.n,a:'Погладити',x:q.x,y:q.y,r:20,o:q,w:.9});if(K.goat())o.push({kind:'goat',k:'goat',n:'Коза',a:'Зловити',x:K.goat()[0]*TL,y:K.goat()[1]*TL,r:36,w:.7});return o}
  const act=()=>{if(near)K.act(near)};
@@ -136,6 +137,7 @@ function createPixel(A,K){
  const arrow=(g,x,y)=>{x=Math.round(x);y=Math.round(y+Math.sin(t*5)*1.6);g.fillStyle='#2a1822';g.fillRect(x-4,y-4,9,3);g.fillRect(x-3,y-1,7,2);g.fillRect(x-2,y+1,5,2);g.fillRect(x-1,y+3,3,2);g.fillStyle='#ffd84a';g.fillRect(x-3,y-3,7,1);g.fillRect(x-2,y-2,5,2);g.fillRect(x-1,y,3,2);g.fillRect(x,y+2,1,2)};
  const fxDraw=(g,dt,FXs,cx,cy)=>{for(let i=FXs.length;i--;){const f=FXs[i];f.t+=dt;const x=f.x-cx|0,y=f.y-cy|0;if(f.k=='sp'){if(f.t>f.l){FXs.splice(i,1);continue}g.fillStyle=f.c;g.fillRect(x+f.vx*f.t|0,y+f.vy*f.t+130*f.t*f.t|0,2,2);continue}if(f.k=='dust'){if(f.t>.4){FXs.splice(i,1);continue}g.fillStyle=K.sea()=='win'?'#ffffffa0':'#e8d0a080';const r=2+f.t*8|0;g.fillRect(x-r,y-2,2,2);g.fillRect(x+r,y-1-f.t*6|0,2,1)}else if(f.k=='tap'){if(f.t>.5){FXs.splice(i,1);continue}const r=9-f.t*12|0;g.fillStyle='#ffd84a';for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]]){g.fillRect(x+a*r-1,y+b*r*.6-1|0,3,2)}}else if(f.k=='leaf'){if(f.t>1.4){FXs.splice(i,1);continue}g.fillStyle=f.c;g.fillRect(x+Math.sin(f.t*6+f.p)*5|0,y+f.t*34|0,2,2)}else if(f.t>1.2)FXs.splice(i,1)}};
  const labels=[];
+ const bed=(k,n)=>mk('bed'+k+n,34,22,p=>{p.r(1,13,32,8,'#5a3422').r(1,13,32,2,'#8a5a38');if(k)for(let j=0;j<5;j++)A.crop(p,k,4+j*6,14,n/4)},0),glassH=()=>mk('glassH',132,70,p=>{p.r(4,22,124,46,'#c8ecf840').poly([[4,22],[66,2],[128,22]],'#d8f4ff50');for(const x of[2,44,86,127])p.r(x,20,3,49,'#e8eef2').r(x+2,20,1,49,'#a8b4c0');p.ln(3,22,66,3,'#e8eef2',3).ln(66,3,129,22,'#e8eef2',3).r(2,21,128,2,'#e8eef2').r(2,44,128,1,'#e8eef2').ln(12,40,24,28,'#fff').ln(96,40,108,28,'#fff')},0);
  /* ---------- КАДР МІСТА ---------- o: {menu, i: за ким стежити} */
  function town(g,w,h,dt,o={}){const s=S(),sz=K.sea(),hr=s.t%24,n=nightK(hr);if(bgS!=sz)ground(sz);labels.length=0;
   let fx,fy;if(on){fx=p.x;fy=p.y-14}else if(o.menu){fx=(HOME.x+HOME.w/2)*TL-w*.24+Math.sin(t*.09)*26;fy=HOME.y*TL-14}else{const gq=s.guys[o.i||0],q=outside(gq)?yard(gq.x,o.i):[(HOME.x+HOME.w/2)*TL,HOME.y*TL-10];fx=q[0];fy=q[1]-26}
@@ -148,6 +150,9 @@ function createPixel(A,K){
   for(const q of TREES)if(vis(q.x,q.y)){const beh=on&&p.y<q.y&&p.y>q.y-56&&Math.abs(p.x-q.x)<20,sh=q.sh>0?(q.sh-=dt,Math.sin(q.sh*40)*1.5):0,c=tree(q.v,sz);shadow(g,q.x-ox,q.y-oy,15);L.push([q.y,c,q.x-c.width/2+sh,q.y-c.height+3,beh?.45:1])}
   for(const q of BUSH)if(vis(q.x,q.y))spr(A.bush(sz,q.v),q.x,q.y);for(const q of OB)if(vis(q.x,q.y)){if(q.k!='fence'&&q.k!='fenceD')shadow(g,q.x-ox,q.y-oy-1,(q.sw||7)+1);spr(prop(q.k),q.x,q.y);if(q.l&&n>.1)lamp.push([q.x-ox,q.y-46-oy,64,'#d8a860'],[q.x-ox,q.y-6-oy,46,'#6a4a20'])}
   if(sz=='win'&&s.theme=='ny'){const x=44*TL-4,y=53*TL;spr(prop('xmas'),x,y-6);if(n>.1)for(let i=0;i<3;i++)lamp.push([x-ox+(i-1)*12,y-30-i*12-oy,36,['#a03a3a','#a08a3a','#3a7aa0'][(i+(t*2|0))%3]])}
+  // теплиця й «Ланос»
+  if(vis(34.5*TL,24*TL,90,90)){if(s.gar){s.gar.forEach((b,i)=>{const x=(32+i%3*2.5)*TL,y=(23.1+(i/3|0)*1.5)*TL,q=b?clamp((s.t-b.t)/K.crop(b.k),0,1):0;L.push([y,bed(b?b.k:0,q*4|0),x-16,y-20])});L.push([25*TL,glassH(),34.5*TL-66,25*TL-68,.8])}else for(let i=0;i<3;i++)spr(prop('stump'),(32+i*2.4)*TL,(23+i%2)*TL)}
+  if(K.car()&&vis(...LAN)){const c=A.car('car',s.car.c);shadow(g,LAN[0]-ox,LAN[1]-oy,22);spr(c,LAN[0],LAN[1])}
   // хата: двір, паця, пси
   const C2=(k,x)=>{const[a,b]=yard(x);return[a,b]};if(K.done('snowman')){const[a,b]=C2(0,1060);if(sz=='win')spr(prop('snowman'),a,b);else spr(prop('hay'),a,b)}else if(vis(420,540)){const[a,b]=C2(0,1060);if(sz=='win')spr(prop('pile'),a,b);if(on)icon2.push(['ham',a,b-20])}if(!K.done('lights')&&vis(230,540)){spr(prop('box'),HOME.x*TL+30,33*TL);if(on)icon2.push(['ham',HOME.x*TL+30,32*TL-14])}if(s.deco.chan){const[a,b]=C2(0,175);spr(prop('chan'),a,b)}if(s.deco.tank)spr(A.car('van','#59643c'),HOME.x*TL-26,26*TL);
   if(s.pig){const b=clamp((s.pig.kg-40)/28|0,0,4),x=(7.5+Math.sin(t*.3)*1.6)*TL,y=(30+Math.cos(t*.5)*.8)*TL,c=A.pig(t*4&1,b);L.push([y,Math.cos(t*.3)>0?c:A.flip2(c),x-c.width/2,y-c.height+2])}
@@ -180,6 +185,7 @@ function createPixel(A,K){
  /* ---------- ХАТА ЗСЕРЕДИНИ ---------- чотири поверхи один над одним; x ігровий /2 */
  const LH=116,WH=50,HX=x=>(x-300)*.5+10,HW=360,HH=LH*4,FT=f=>(3-f)*LH,fl=y=>{const F=K.FY;for(let i=0;i<3;i++)if(y<=F[i]&&y>=F[i+1])return i+(F[i]-y)/(F[i]-F[i+1]);return y>F[0]?0:3},HZ=(f,z)=>FT(f)+WH+3+(z+82)/138*54;
  const FU={
+  barc:[70,56,p=>{p.r(2,2,66,3,'#8a5638').r(2,18,66,3,'#8a5638');for(let i=0;i<10;i++)p.r(5+i*6,8+i%3-2,4,10-i%3+2,['#e8f0ff','#f0b429','#8fc06a','#c8202e'][i%4]);p.bx(0,30,69,25,'#7a3a2a').bx(0,28,69,5,'#d8985e');for(let i=0;i<4;i++)p.r(5+i*16,37,12,14,'#a85a3c');p.r(48,20,3,8,'#c8d0dc').r(46,19,7,3,'#ffd84a').r(14,22,5,6,'#f0b429').r(14,21,5,2,'#fff')}],
   fridge:[24,54,(p,d)=>{p.bx(1,2,22,51,'#e8eef2').r(1,20,22,1,'#9aa8b4').r(18,9,2,8,'#8a98a4').r(18,24,2,12,'#8a98a4').r(5,24,4,4,'#d02438').r(10,26,3,3,'#ffd84a').r(2,3,3,48,'#f8fcff')}],
   stove:[42,62,(p,d)=>{const c=d?'#f8f2e8':'#a89c94';p.bx(12,0,18,26,c).bx(1,22,40,39,c).r(1,22,40,4,d?'#c8202e':'#7a6a64').bx(9,34,24,18,'#3a2a2c');if(d)p.r(12,42,18,8,'#ff7a2a').r(15,39,4,6,'#ffc04a').r(22,40,4,5,'#ffc04a').r(16,44,10,5,'#ffe98a').r(5,29,3,3,'#c8202e').r(34,29,3,3,'#c8202e').bx(24,15,12,8,'#4a5260').r(23,14,14,2,'#6a7484');else p.ln(6,28,16,33,'#5a4a4a').ln(30,30,36,44,'#5a4a4a').ln(16,2,22,16,'#5a4a4a')}],
   sink:[44,36,p=>p.bx(1,10,42,25,'#b87a4a').r(1,10,42,4,'#d8dce4').r(20,15,1,18,'#7a4c30').r(9,20,3,3,'#ffd84a').r(31,20,3,3,'#ffd84a').r(14,11,16,3,'#8a98a4').r(21,3,2,8,'#a8b4c0').r(21,3,7,2,'#a8b4c0').bx(4,5,7,6,'#e8e0d0').r(34,6,5,5,'#5aa05a')],
@@ -227,7 +233,7 @@ function createPixel(A,K){
   g.drawImage(fu('rug',0,D('walls')?'#a8182e':'#9a8a7a'),HX(815)-40-ox|0,HZ(1,-6)-oy|0);g.drawImage(fu('rug',0,'#8a5a88'),HX(775)-40-ox|0,HZ(2,-10)-oy|0);
   for(const k in DP)if(s.deco[k]){const[x,f,z]=DP[k],c=A.item(k);if(!c)continue;if(z==-99)wl(c,x,f,k=='disco'?4:k=='led'?2:12);else pt(c,x,f,z,2)}
   pt(fu('fridge'),335,1,-78);pt(fu('stove',D('stove')?1:0),402,1,-74);pt(fu('sink'),565,1,-78);pt(fu('table',D('table')?1:0,s.party?3:s.poop?2:s.food>0?1:0),520,1,-28,2);pt(fu('tv',D('tv')&&pw?1:0),706,1,-78);pt(fu('didukh',D('didukh')?1:0,s.theme),758,1,-80);pt(fu('xtree',D('tree')?1:0,s.theme+'|'+(D('toys')?1:'')),815,1,-62);pt(fu('sofa',D('sofa')?1:0,s.look.sofa),905,1,-62);
-  pt(fu('shower',D('boiler')?1:0),340,2,-70);pt(fu('toilet'),425,2,-68);pt(fu('pc',0,pw?1:0),530,2,-66);pt(fu('chair'),548,2,-40);[722,808].forEach((x,i)=>pt(fu('bed',D('beds')?1:0,i?'#2a8a8a':'#c8202e'),x,2,-58));pt(fu('den',D('den')?1:0),520,3,-58);pt(fu('gen',D('gen')?1:0),375,0,-62);pt(fu('jars',D('jars')?1:0),510,0,-76);pt(fu('sack'),570,0,-60);pt(fu('bench'),820,0,-66);if(!D('roof')&&sz=='win')pt(prop('pile'),745,3,-20);
+  pt(fu('shower',D('boiler')?1:0),340,2,-70);pt(fu('toilet'),425,2,-68);pt(fu('pc',0,pw?1:0),530,2,-66);pt(fu('chair'),548,2,-40);[722,808].forEach((x,i)=>pt(fu('bed',D('beds')?1:0,i?'#2a8a8a':'#c8202e'),x,2,-58));pt(fu('den',D('den')?1:0),520,3,-58);pt(fu('gen',D('gen')?1:0),375,0,-62);pt(fu('jars',D('jars')?1:0),510,0,-76);pt(fu('sack'),570,0,-60);if(s.bar)pt(fu('barc'),712,0,-62);pt(fu('bench'),820,0,-66);if(!D('roof')&&sz=='win')pt(prop('pile'),745,3,-20);
   const M=(i,x,f,z,dir,fr,pose,q)=>{const X0=HX(x),Y0=HZ(f,z);if(pose!='sit')shadow(g,X0-ox,Y0-oy,7);const c=man(i,dir,fr,pose||'walk');L.push([Y0,c,X0-c.width/2,Y0-c.height+2])},top=[];
   const who=(q,i,look,sel)=>{if(q.st=='away'||outside(q))return;const f=fl(q.y),z=sel&&o.z!=null?o.z:zOf(q,i),x=q.x;
    if(q.st=='sleep'){const nap=q.cur&&q.cur.a=='nap',bd=D('beds'),lv=K.BED[i%4][1]?1:0,x1=nap?890:K.BED[i%4][0]-22,y1=nap?HZ(1,-62)-22:bd?HZ(2,-58)-58+(lv?0:26):HZ(2,-58)-26+(i%2)*4,c=man(look,0,0);top.push([c,HX(x1)+(!nap&&!bd&&i%2?18:0)-9,y1-5]);labels.push({s:'z'.repeat(1+(t*1.4+i|0)%3),x:HX(x1)+10-ox,y:y1-oy-8,k:'z'});return}

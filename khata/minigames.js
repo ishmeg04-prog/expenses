@@ -81,4 +81,4 @@ function createMinis(K){
    else if(a=='d'){me=me.map((c,i)=>sel.has(i)?deck.pop():c).sort((a,b)=>b.r-a.r);sel.clear();op=draw(op,deck);ph='act';sfx.card();const k=rank(op)[0];if(!o.home&&(k>=2&&Math.random()<.5||k<1&&Math.random()<.14)){ph='call';msg=pick(['Піднімаю! Слабо?','Подвоюю, бо можу.'])}else msg=pick(['Хм.','Цікаво, цікаво.','Твій хід.'])}
    else if(a=='s')show();else if(a=='c'){bet*=2;show()}else if(a=='r'){const k=rank(op);bet*=2;if(k[0]==0&&Math.random()<.6||k[0]==1&&k[1]<6&&Math.random()<.3){bet/=2;settle(1,`Суперник скинув карти. Твої ${bet} ₴!`);open=false}else show()}else if(a=='f')settle(-1,o.home?'Пас. Щелбан!':`Пас. Мінус ${bet} ₴.`);
    render()};render()}
- return{repair,hide,pig,fish,poker,rank,cmp,wires,nails,wipe,level,valves}}
+ return{bg,repair,hide,pig,fish,poker,rank,cmp,wires,nails,wipe,level,valves}}

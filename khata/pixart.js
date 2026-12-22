@@ -160,8 +160,10 @@ function createArt(){
   bot:[8,14,p=>p.r(2,5,4,8,'#8ad0a0').r(3,1,2,4,'#a8e4ba').r(3,0,2,1,'#d02438').r(2,8,4,3,'#fff').r(3,6,1,2,'#e0ffe8')],bot2:[8,14,p=>p.r(2,5,4,8,'#b8783a').r(3,1,2,4,'#d8984a').r(2,8,4,3,'#ffe9a0')],
   gift:[16,16,p=>p.bx(2,5,12,10,'#d02438').r(7,5,2,10,'#ffd84a').r(4,2,4,3,'#ffd84a').r(8,2,4,3,'#ffd84a')],shed:[26,14,p=>p.poly([[1,7],[8,5],[18,5],[24,7],[18,9],[8,9]],'#5a5a68').poly([[4,3],[9,5],[9,9],[3,12]],'#45454f').r(1,6,2,3,'#ffb040').r(20,6,4,2,'#7a7a8a')],
   tree0:[4,4,()=>{}]};
+ // рослина на грядці: q від 0 до 1
+ const crop=(p,k,x,y,q)=>{const h=Math.round(2+q*7),g=q<1?'#5fae4a':'#3f9a3a';p.r(x,y-h,1,h,g);if(q>.3)p.r(x-1,y-h+1,3,1,g).r(x-2,y-h+(h>>1),2,1,g).r(x+1,y-h+(h>>1),2,1,g);if(q>=.98){if(k=='pot')p.r(x-1,y-h-1,3,2,'#f4f0ff').r(x-1,y-1,3,2,'#d8a860');if(k=='cuc')p.r(x+1,y-6,2,4,'#8ad05a').r(x-2,y-4,2,3,'#8ad05a');if(k=='beet')p.r(x-1,y-2,3,3,'#b02a5a').r(x-1,y-h-1,3,3,'#8a2a4a')}};
  const prop=k=>{const q=PROP[k];return mk('prop_'+k,q[0]+2,q[1]+2,p=>{p.g.translate(1,1);q[2](p);p.g.setTransform(1,0,0,1,0,0)},q[3]==null?1:q[3])};
 
  /* ---------- КАРТИНКИ З 3D-МОДЕЛЕЙ: зменшуємо, обмежуємо палітру, обводимо ---------- */
  function pixelate(img,w,h,q=20,ol=0){const c=canvas(w,h),g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(img,0,0,w,h);const I=g.getImageData(0,0,w,h),d=I.data,Bm=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];for(let i=0;i<d.length;i+=4){const n=i/4,x=n%w,y=n/w|0,b=(Bm[(y%4)*4+x%4]/16-.5)*q*.55;for(let j=0;j<3;j++){const v=(d[i+j]-128)*1.1+131+b;d[i+j]=Math.round(v/q)*q}d[i+3]=d[i+3]>110?255:0}g.putImageData(I,0,0);if(ol)outline(c);return c}
- return{RGB,HEX,tone,mix,hash,noise,canvas,pen,outline,mk,flip,LK,man,face,dog,cat,pig,goat,bird,car,SE,tree,bush,house,sign,prop,PROP,pixelate,FW,FH,clear(r){for(const k of[...CA.keys()])if(r.test(k))CA.delete(k)}}}
+ return{crop,RGB,HEX,tone,mix,hash,noise,canvas,pen,outline,mk,flip,LK,man,face,dog,cat,pig,goat,bird,car,SE,tree,bush,house,sign,prop,PROP,pixelate,FW,FH,clear(r){for(const k of[...CA.keys()])if(r.test(k))CA.delete(k)}}}
