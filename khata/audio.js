@@ -18,6 +18,7 @@ function createAudioKit(){
   tap(){tone(520,.05,'sine',.06)},ok(){tone(660,.09,'triangle',.1);tone(990,.14,'triangle',.09,.07)},no(){tone(210,.12,'triangle',.12);tone(160,.16,'triangle',.12,.09)},
   coin(){tone(1240,.06,'triangle',.07);tone(1660,.2,'triangle',.07,.06)},hammer(){hiss(.05,.3,'bandpass',1500,2);tone(190,.08,'triangle',.22,0,90)},
   bark(n=2){for(let i=0;i<n;i++){const a=i*.17;tone(330,.1,'sawtooth',.16,a,170);hiss(.08,.16,'bandpass',900,1.4,a)}},
+  babble(){voice(110+Math.random()*130,.11,.16)},
   meow(){if(!on())return;const t=A.currentTime,o=A.createOscillator(),b=A.createBiquadFilter(),g=env(.2,t,.07,.5);o.type='sawtooth';o.frequency.setValueAtTime(430,t);o.frequency.linearRampToValueAtTime(690,t+.16);o.frequency.linearRampToValueAtTime(390,t+.52);b.type='bandpass';b.Q.value=3;b.frequency.setValueAtTime(800,t);b.frequency.linearRampToValueAtTime(1900,t+.2);b.frequency.linearRampToValueAtTime(700,t+.52);o.connect(b).connect(g).connect(sfx);o.start(t);o.stop(t+.65)},
   clink(){for(const[f,a]of[[2350,0],[3120,.015],[2600,.13]])tone(f,.35,'sine',.045,a)},pour(){for(let i=0;i<7;i++)tone(300+i*45,.05,'sine',.05,i*.055,420+i*50)},
   jingle(){[523,659,784,1047].forEach((f,i)=>tone(f,.3,'triangle',.1,i*.1))},lose(){[392,349,311,262].forEach((f,i)=>tone(f,.28,'triangle',.11,i*.15))},
