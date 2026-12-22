@@ -290,6 +290,7 @@ function guy(g,dh,ds){
  if(aw)add(g,'energy',-(wk?5.6:g.mode=='drink'?2.5:4)*dh*nd);
  if(aw&&g.mode!='drink')add(g,'fun',-(wk?4.6:2.6)*dh*nd);
  if(g.mode!='drink')g.hang=Math.max(0,g.hang-4.5*dh);
+ if(g.mode=='rog'){if(RG.on)return;g.mode='';g.x=560;g.y=755;g.st='idle'}
  if(g.mode=='world'){g.st='away';return}
  if(g.mode=='vlk'){g.st='away';if(S.t>S.vlk){g.mode='';g.x=1175;g.y=610;g.st='idle';g.fun=60;note(`${w.n} повернувся: дані уточнено, видали бланк на бланк`)}return}
  if(g.mode=='drink'){if(go(g,SEAT[g.i],610,ds)){g.st='drink';g.dir=g.i<2?1:-1;add(g,'fun',5*dh)}return}
@@ -660,7 +661,7 @@ const TW=createTown({pick,clamp,dlg,note,pay,all,add,M_,WHO,GIRL,REL,VOD,NPC,S:(
 /* рогалик під льохом: час у хаті стоїть, поки герой унизу */
 const RG=createRogue(ART,{clamp,rnd,pick,dlg,tokN,up:lv,sfx:AU.sfx,end(q){const g=S.guys[q.i];fade=1;g.mode='';g.x=560;g.y=755;g.st='idle';eyZ=10;inpT=clk;add(g,'energy',-20);add(g,'hunger',-8);add(g,'fun',q.dead?-10:12);S.t+=.5;S.rog.runs++;const rec=q.depth>S.rog.best;if(rec)S.rog.best=q.depth;S.tok+=q.tok;setJ(0,0);
  dlg({art:'npc'+q.i,t:q.dead?`${WHO[q.i].n} ліг відпочити`:`${WHO[q.i].n} виліз живий`,x:`${q.dead?'Огірки перемогли. Прокинувся біля полиць із закрутками, половину токенів розтягли щурі.':'Весь у розсолі, але з кишенями.'}${rec?' Новий рекорд!':''}`,stats:[['Кімнат',q.depth],['Ворогів подолано',q.kills],['Токенів принесено',q.tok],...(q.lost?[['Токенів втрачено',q.lost]]:[]),['Усього в кишені',S.tok]],o:[['Прокачати хлопців',()=>phoneO('up')],['Ще раз униз',()=>rogGo(q.i),'Сили −20'],['Досить']]});ui()}});
-function rogGo(i){const g=S.guys[i],n=WHO[i].n;if(S.raid||S.party||S.over)return note('Зараз не до льоху');if(g.mode&&g.mode!='world')return note(`${n}: ${doing(g)}`);if(g.energy<22)return note(`${n} ледь стоїть. Хай поспить або вип’є кави`);if(W3.on)leaveW();closePop();phoneX();stash(g);g.mode='rog';sel=i;fade=1;AU.sfx.boom();RG.start(i);if(!S.rog.seen){S.rog.seen=1;const h=RG.HERO[i];dlg({art:'npc'+i,t:'Під льохом є ще один льох',x:`Ходи джойстиком, б’є ${n} сам. Зброя: ${h.w.toLowerCase()}. Червона кнопка: «${h.sp}», ${h.sd.toLowerCase()}.\n\nЗачистиш кімнату, обирай двері з нагородою. Кожна п’ята з босом. Вилізеш драбиною, забереш усі токени. Впадеш, лишиться половина.`,o:[['Погнали']]})}ui()}
+function rogGo(i){const g=S.guys[i],n=WHO[i].n;if(RG.on)return note('Унизу вже хтось є, драбина одна');if(S.raid||S.party||S.over)return note('Зараз не до льоху');if(g.mode&&g.mode!='world')return note(`${n}: ${doing(g)}`);if(g.energy<22)return note(`${n} ледь стоїть. Хай поспить або вип’є кави`);if(W3.on)leaveW();closePop();phoneX();stash(g);g.q=[];g.mode='rog';sel=i;fade=1;AU.sfx.boom();RG.start(i);if(!S.rog.seen){S.rog.seen=1;const h=RG.HERO[i];dlg({art:'npc'+i,t:'Під льохом є ще один льох',x:`Ходи джойстиком, б’є ${n} сам. Зброя: ${h.w.toLowerCase()}. Червона кнопка: «${h.sp}», ${h.sd.toLowerCase()}.\n\nЗачистиш кімнату, обирай двері з нагородою. Кожна п’ята з босом. Вилізеш драбиною, забереш усі токени. Впадеш, лишиться половина.`,o:[['Погнали']]})}ui()}
 function rogPause(){dlg({art:'npc'+sel,t:'Перекур',x:'Огірки чемно чекають.',o:[['Далі в бій'],['Тікати нагору',()=>RG.finish(true),'Як програш: половина токенів']]})}
 function upg(i,k){const L=i=='all'?[0,1,2,3].filter(j=>lv(j,k)<UPM):lv(i,k)<UPM?[i]:[],c=L.reduce((a,j)=>a+upC(lv(j,k)),0);if(!L.length)return;if(S.tok<c){note(`Треба ${c} ${tokN(c)}, є ${S.tok}`);AU.sfx.no();return}S.tok-=c;for(const j of L)S.up[j][k]=lv(j,k)+1;AU.sfx.jingle();ui()}
 
@@ -671,7 +672,7 @@ addEventListener('resize',fit);fit();
 const pos=(e,el)=>{const r=el.getBoundingClientRect();return ROT?[e.clientY-r.top,r.right-e.clientX,r.height,r.width]:[e.clientX-r.left,e.clientY-r.top,r.width,r.height]};
 
 /* герой у хаті */
-let eyZ=10,eyC=null,eJ=[0,0],eyN=null,eyDir=0,goTo=null,helpT=0,combo=0;
+let pushT=0,eyZ=10,eyC=null,eJ=[0,0],eyN=null,eyDir=0,goTo=null,helpT=0,combo=0;
 const manual=g=>g.i==sel&&clk-inpT<25,flr=g=>FY.reduce((p,c)=>Math.abs(c-g.y)<Math.abs(p-g.y)?c:p);
 const free=()=>{const g=S.guys[sel];return started&&!S.over&&!W3.on&&!RG.on&&!g.mode&&g.st!='away'&&eyC==null&&(!g.cur||g.auto&&!g.cur.on)&&(manual(g)||!g.cur)};
 const town=()=>{const g=S.guys[sel];return!started||W3.on||g.st=='away'||PX.outside(g)};
@@ -682,6 +683,8 @@ function ctl(dt){const g=S.guys[sel],run=speed&&!busy;eyN=null;
  if(!started||S.over||W3.on||RG.on||g.st=='away'){eyC=null;return}
  if(eyC!=null){if(g.mode||g.cur&&!g.auto)eyC=null;else{inpT=clk;if(run){const v=170*dt;g.st='climb';eyZ+=(-80-eyZ)*Math.min(1,dt*9);g.x+=(640-g.x)*Math.min(1,dt*9);if(Math.abs(g.y-eyC)<=v){g.y=eyC;eyC=null;g.st='idle';eyZ=-20;eyDir=0}else g.y+=Math.sign(eyC-g.y)*v}return}}
  const m=Math.min(1,Math.hypot(eJ[0],eJ[1]));if(m>.15||goTo){if(run)take()}
+ // джойстик головніший за доручену справу: зроблене не пропадає
+ if(m>.35&&run&&g.cur&&!g.auto&&!g.mode&&g.cur.a!='date'){pushT+=dt;if(pushT>.3){pushT=0;const c=g.cur;g.cur=null;g.q=[];g.st='idle';eyZ=PX.zOf(g,sel);note(`${WHO[sel].n} кинув справу: ${actOf(c).n.toLowerCase()}`);take()}}else pushT=0;
  const out=PX.outside(g);
  if(out){if(m>.2&&run&&!g.mode&&!g.cur)goWorld(1);else if(!g.mode&&!g.cur&&!busy)eyN='#go';return}
  if(free()&&manual(g)&&FY.includes(g.y)){let vx=eJ[0],vz=eJ[1];if(m>.15)goTo=null;else if(goTo){const dx=goTo.x-g.x,dz=(goTo.z-eyZ),d=Math.hypot(dx,dz*.8);if(d<6||goTo.t>4){const k=goTo.k;goTo=null;vx=vz=0;if(k&&!busy)openPop(k)}else{goTo.t+=dt;vx=dx/d;vz=dz/d;const q=Math.max(1,Math.hypot(vx,vz));vx/=q;vz/=q}}else vx=vz=0;
@@ -785,7 +788,7 @@ function frame(ms){requestAnimationFrame(frame);const dt=Math.min(.05,(ms-last)/
  if(MG){mdraw(dt);return}
  mood();
  if(started&&!busy&&!S.over&&S.inv&&S.t>=S.inv.t&&!S.raid&&!S.guest&&!W3.on&&!RG.on){const k=S.inv.k;S.inv=null;if(S.t%24<20.5)guest(k)}
- if(started&&!busy&&!S.over&&speed&&!RG.on){const zz=S.guys.every(g=>g.mode=='vlk'||g.mode=='sleep'&&g.st=='sleep')?6:S.party?2:1;let ds=dt*speed*zz;while(ds>0&&!busy&&!S.over){const q=Math.min(ds,.05);step(q/HOUR,q);ds-=q}}
+ if(started&&!busy&&!S.over&&speed&&!RG.on){const zz=S.guys.every(g=>g.mode=='vlk'||g.mode=='sleep'&&g.st=='sleep')?6:S.party?2:1;let ds=dt*speed*zz;while(ds>0&&!busy&&!S.over&&!RG.on){const q=Math.min(ds,.05);step(q/HOUR,q);ds-=q}}
  dogsMove(dt*(busy?0:1));catsMove(dt*(busy?0:1));fpsN++;fpsT+=dt;if(fpsT>1){fps=Math.round(fpsN/fpsT);fpsN=fpsT=0}if(W3.on)worldFrame(dt);ctl(dt);view(dt);if(!$('vil').hidden)slotDraw(dt);uiT-=dt;if(uiT<0){uiT=.25;ui()}}
 function start(s){S=s?{...DEF(),...s,look:{...DEF().look,...s.look}}:fresh();applyTheme();if(s){const T0=s.evT==null?s.t-.001:s.evT;S.ev=EV.findIndex(e=>e[0]>T0);if(S.ev<0)S.ev=EV.length;if(S.v<2){S.v=2;S.raid=null;S.guys.forEach(g=>{if(g.mode)g.mode='';g.cur=null;g.q=[]});S.helpers=S.helpers.map((h,i)=>({...h,k0:'cas',r:.6,look:4}))}}
  catR=[];hr=-1;dogR=[];if(W3.on)W3.leave();S.guys.forEach(g=>{if(g.mode=='world'||g.mode=='rog'){g.mode='';g.x=945;g.y=610;g.st='idle'}});started=true;speed=1;sel=0;unread=0;inpT=clk;eyZ=PX.zOf(S.guys[0],0);document.body.classList.remove('menu');$('title').hidden=true;$('feed').innerHTML='';closePop();ui()}
