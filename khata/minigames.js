@@ -1,8 +1,8 @@
 // Міні-ігри ремонту, схованки й покер. K: малювання й помічники з основного скрипта.
 function createMinis(K){
- const{R,O,P,L,Q,T,at2,star8,body,mini,clamp,rnd,pick,sfx,ctx}=K,H1='600 18px Unbounded,sans-serif',H2='800 22px Unbounded,sans-serif';
+ const{R,O,P,L,Q,T,at2,star8,body,mini,clamp,rnd,pick,sfx,ctx}=K,H1='700 26px "Handjet",sans-serif',H2='700 32px "Handjet",sans-serif';
  const shuffle=a=>[...a].sort(()=>Math.random()-.5);
- function bg(W,H,c,c2,t,hint,left){R(0,0,W,H,c);for(let i=0;i<W/56+1;i++)for(let j=0;j<H/56+1;j++)at2(i*56+(j%2)*28,j*56,1,()=>star8(7,c2));T(t,14,34,'#fff',H1,'left');const F='500 15px Rubik,sans-serif',c0=ctx();c0.font=F;let l='',y=74;for(const w of hint.split(' ')){if(l&&c0.measureText(l+' '+w).width>W-28){T(l,14,y,'#fff',F,'left');l=w;y+=20}else l+=(l?' ':'')+w}T(l,14,y,'#fff',F,'left');if(left!=null){R(14,y+10,W-28,6,'#0005',3);R(14,y+10,(W-28)*clamp(left,0,1),6,'#fff',3)}}
+ function bg(W,H,c,c2,t,hint,left){R(0,0,W,H,c);for(let i=0;i<W/56+1;i++)for(let j=0;j<H/56+1;j++)at2(i*56+(j%2)*28,j*56,1,()=>star8(7,c2));T(t,14,34,'#fff',H1,'left');const F='500 23px "Handjet",sans-serif',c0=ctx();c0.font=F;let l='',y=74;for(const w of hint.split(' ')){if(l&&c0.measureText(l+' '+w).width>W-28){T(l,14,y,'#fff',F,'left');l=w;y+=22}else l+=(l?' ':'')+w}T(l,14,y,'#fff',F,'left');if(left!=null){R(14,y+10,W-28,6,'#0005',3);R(14,y+10,(W-28)*clamp(left,0,1),6,'#fff',3)}}
  const LIM=16;
  // дроти, як в Among Us
  function wires(t,cb){const C=['#ff4d63','#ffd21c','#3fa0ff','#5fd07a'],l=shuffle([0,1,2,3]),r=shuffle([0,1,2,3]),ok={};let from=-1,p=[0,0],err=0,g={},fin=0;
@@ -45,12 +45,12 @@ function createMinis(K){
   mini({cb,res:()=>false,key(e,d){if(e.key==' ')hold=d},down(){hold=true},up(){hold=false},
    run(dt,W,H){const o=K.mg();nt-=dt;if(nt<0){st=(st+1)%3;nt=st==0?rnd(1.1,2.4):st==1?.55:rnd(.8,1.6);if(st==1)sfx.tap()}if(hold&&!bad)x+=dt*.115;if(st==2&&hold&&!bad){bad=1;sfx.horn()}
     bg(W,H,'#26304a','#2d3856',V.t,V.h);const y=H*.72;R(0,y,W,H,'#4a5a48');R(0,y,W,8,'#5f7458');
-    if(V.van)at2(W*.78,y+4,1.15,()=>{R(-90,-74,150,66,'#6f7a5a',10);R(-84,-66,40,28,'#bfe0ee',5);R(-38,-66,40,28,'#bfe0ee',5);R(8,-66,40,28,'#bfe0ee',5);O(-56,-6,16,16,'#1d1219');O(30,-6,16,16,'#1d1219')});
-    at2(W*.55,y+6,1.35,()=>{const f=st==0?1:-1;ctx().scale(f,1);R(-10,-30,9,28,V.c[2],3);R(2,-30,9,28,V.c[2],3);R(-12,-5,14,6,'#1d1219',3);R(1,-5,14,6,'#1d1219',3);R(-15,-62,30,36,V.c[0],8);R(-15,-34,30,5,'#3a2c20');R(-19,-58,9,28,V.c[1],5);R(10,-58,9,28,V.c[1],5);O(0,-74,14,14,'#e6b08c');R(-16,-91,32,13,V.c[1],6);if(st){R(4,-81,18,4,V.c[2],2);O(3,-73,2,2.4,'#1d1219');O(10,-73,2,2.4,'#1d1219');R(1,-68,12,3.4,'#3a2a22',2)}if(st)T('!',f*26,-88,'#ffd21c','800 30px Unbounded,sans-serif')});if(st==2){ctx().globalAlpha=.25;P([[W*.55-14,y-92],[0,y-150],[0,y+10]],'#ffd21c');ctx().globalAlpha=1}
-    const px=30+x*(W*.42);[0,1,2,3].forEach(i=>at2(Math.max(16,px-i*17),y+34,.72,()=>body({st:hold?'walk':'idle',hang:0},i,o.t+i)));R(W*.45,y+26,54,16,'#1d1219',6);T(V.g,W*.45+27,y+60,'#fff','700 13px Rubik,sans-serif');
+    if(V.van)K.spr(K.art.car('van','#6f7a4a'),W*.8,y+8,2.6);
+    K.spr(V.goat?st==0?K.art.goat(o.t*2&1):K.art.flip2(K.art.goat(0)):K.art.man(16,st==0?1:3,0),W*.55,y+10,3.2);if(st)T('!',W*.55-34,y-84,'#ffd21c','700 40px "Handjet",sans-serif');if(st==2){ctx().globalAlpha=.25;P([[W*.55-14,y-92],[0,y-150],[0,y+10]],'#ffd21c');ctx().globalAlpha=1}
+    const px=30+x*(W*.42);[0,1,2,3].forEach(i=>at2(Math.max(16,px-i*17),y+34,.72,()=>body({st:hold?'walk':'idle',hang:0},i,o.t+i)));R(W*.45,y+26,54,16,'#1d1219',6);T(V.g,W*.45+27,y+60,'#fff','700 16px "Handjet",sans-serif');
     R(14,H-22,W-28,8,'#0006',4);R(14,H-22,(W-28)*clamp(x,0,1),8,'#5fd07a',4);if(bad){warn+=dt;T(V.m,W/2,H*.4,'#fff',H2);if(warn>1.1)o.end(false)}if(x>=1)o.end(true)}})}
 
- const pigD=(w,t)=>{const c='#f2a0aa',d='#e08090';for(const x of[-24,-10,14,28])R(x-5,-14+Math.abs(Math.sin(t*14+x))*-5,10,16,d,4);O(0,-32,44+w,27+w*.6,c);O(40+w*.8,-40,20,18,c);O(57+w*.8,-37,7,8,d);O(56+w*.8,-39,1.6,2,'#8a3a4a');O(56+w*.8,-34,1.6,2,'#8a3a4a');P([[28+w*.8,-54],[34+w*.8,-70],[44+w*.8,-56]],d);O(45+w*.8,-45,2.6,3,'#1d1219');Q(-42-w,-34,-58-w,-44,-50-w,-28,d,4)};
+ const pigD=(w,t)=>K.spr(K.art.pig(t*9&1,Math.min(4,w/3.5|0)),0,4,3.4);
  // Пацієнт: спершу зловити, потім акуратно порізати на шинку й ковбаси
  function pig(kg,cb){let ph=0,x=.5,y=.6,vx=.5,vy=.3,got=0,puff=0,tm=0,fin=0,p=null,g=[],cut=[],tr=null;const need=4,w=Math.min(16,(kg-40)*.12),N=6;
   mini({cb,res:()=>ph?.3+.7*cut.length/N:0,key(){},down(a,b){if(!ph){if(Math.hypot(a-g[0],b-g[1]+34)<64+w){got++;sfx.hammer();puff=.5;vx=(Math.random()<.5?-1:1)*(.55+got*.16);vy=(Math.random()-.5)*1.1;if(got>=need){ph=1;tm=0;sfx.jingle()}else K.tone(520,.18,'sawtooth',.1,0,900)}else sfx.tap()}else tr=[a,b,a,b]},ptr(a,b){if(tr){tr[2]=a;tr[3]=b}},up(){if(!tr||!ph)return;const W=g[2],H=g[3];for(let i=0;i<N;i++){const cx=W*(i+1)/(N+1);if(!cut.includes(i)&&Math.abs((tr[0]+tr[2])/2-cx)<W/(N+1)*.45&&Math.abs(tr[3]-tr[1])>H*.17&&Math.abs(tr[2]-tr[0])<60){cut.push(i);sfx.wipe();sfx.hammer();break}}tr=null},
